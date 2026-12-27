@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>异人之下 · 红蓝光博弈反应特训器</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-red" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-blue" aria-hidden="true"></div>
+
+  <main class="app">
+    <!-- 顶部栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="seal" aria-hidden="true">炁</div>
+        <div>
+          <h1>异人之下 · 博弈特训器</h1>
+          <p class="tagline">红蓝光见招拆招 · 反应毫秒测验</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="chip-btn" id="guideBtn" title="查看克制口诀与体力规则">📖 口诀</button>
+        <button class="chip-btn" id="soundBtn" title="开关音效 (M)">🔊 音效</button>
+      </div>
+    </header>
+
+    <!-- 模式切换 + 战绩指标 -->
+    <section class="hud-bar">
+      <div class="mode-tabs" role="tablist" aria-label="特训模式">
+        <button class="mode-tab active" data-mode="exam" role="tab">60秒考核</button>
+        <button class="mode-tab" data-mode="rb" role="tab">红蓝专项</button>
+        <button class="mode-tab" data-mode="endless" role="tab">无尽三命</button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-label" id="timerLabel">剩余时间</span>
+          <strong class="metric-val" id="timerVal">60.0s</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">平均反应</span>
+          <strong class="metric-val cyan" id="avgMsVal">-- ms</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">连击</span>
+          <strong class="metric-val gold" id="comboVal">0</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">得分</span>
+          <strong class="metric-val green" id="scoreVal">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模拟体力条 -->
+    <section class="stamina-bar-wrap" aria-label="模拟体力与极限闪避提示">
+      <div class="stamina-left">
+        <span class="stamina-title">模拟体力</span>
+        <div class="stamina-slots" id="staminaSlots">
+          <span class="slot filled"></span>
+          <span class="slot filled"></span>
+          <span class="slot filled"></span>
+          <span class="slot filled"></span>
+          <span class="slot filled"></span>
+        </div>
+      </div>
+      <span class="stamina-hint" id="bestHint">历史最佳：--</span>
+    </section>
+
+    <!-- 核心信号舞台 -->
+    <section class="arena" id="arena">
+      <div class="arena-ring" id="arenaRing"></div>
+
+      <!-- 战斗中信号展示 -->
+      <div class="signal-stage" id="signalStage">
+        <div class="signal-tag" id="signalTag">准备接招</div>
+        <div class="signal-icon" id="signalIcon">⚡</div>
+        <div class="signal-move" id="signalMove">点击下方开始特训</div>
+        <div class="signal-sub" id="signalSub">看清红/蓝/白/盾光效，第一时间做出克制反应</div>
+        <div class="countdown-track">
+          <div class="countdown-fill" id="countdownFill"></div>
+        </div>
+      </div>
+
+      <!-- 即时反馈弹层 -->
+      <div class="feedback-toast" id="feedbackToast" aria-live="polite"></div>
+
+      <!-- 开始/结束蒙层 -->
+      <div class="overlay visible" id="overlay">
+        <div class="overlay-card" id="startView">
+          <span class="badge">实战反应特训 · 合规纯本地</span>
+          <h2>告别红蓝不分，练成肌肉记忆</h2>
+          <p class="overlay-desc">
+            模拟《异人之下》实战出招光效：<strong>红光闪避、蓝光防御、龟防破防、普攻平招打断</strong>。
+            反应 ≤ 320ms 触发「极限闪避 / 精准拆招」暴击！
+          </p>
+
+          <div class="mini-rules">
+            <div class="rule-pill red"><span>🔴 红光险招</span><b>→ 闪避</b></div>
+            <div class="rule-pill blue"><span>🔵 蓝光平招</span><b>→ 防御</b></div>
+            <div class="rule-pill gold"><span>🛡️ 对手龟防</span><b>→ 破防</b></div>
+            <div class="rule-pill white"><span>⚪ 对手普攻</span><b>→ 平招</b></div>
+          </div>
+
+          <button class="primary-btn" id="startBtn">开始 60 秒实战考核</button>
+          <p class="kb-hint">电脑键盘支持：<kbd>1</kbd>/<kbd>A</kbd> 闪避 · <kbd>2</kbd>/<kbd>S</kbd> 防御 · <kbd>3</kbd>/<kbd>D</kbd> 破防 · <kbd>4</kbd>/<kbd>F</kbd> 平招</p>
+        </div>
+
+        <div class="overlay-card result-card hidden" id="resultView">
+          <span class="badge gold" id="rankBadge">罗天大醮黑马</span>
+          <h2 id="rankTitle">异人段位评定</h2>
+          <p class="diagnosis" id="diagnosisText">节奏很稳，继续保持！</p>
+
+          <div class="result-grid">
+            <div class="res-box">
+              <span>总得分</span>
+              <strong id="resScore">0</strong>
+            </div>
+            <div class="res-box">
+              <span>平均反应</span>
+              <strong id="resAvgMs">-- ms</strong>
+            </div>
+            <div class="res-box">
+              <span>拆招正确率</span>
+              <strong id="resAcc">0%</strong>
+            </div>
+            <div class="res-box">
+              <span>极限精准</span>
+              <strong id="resPerfect">0 次</strong>
+            </div>
+            <div class="res-box">
+              <span>最高连击</span>
+              <strong id="resMaxCombo">0</strong>
+            </div>
+            <div class="res-box">
+              <span>薄弱招式</span>
+              <strong id="resWeak">无明显短板</strong>
+            </div>
+          </div>
+
+          <div class="result-actions">
+            <button class="primary-btn" id="retryBtn">再来一局</button>
+            <button class="secondary-btn" id="posterBtn">📥 保存战绩海报</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 底部 4 个博弈操作按钮 -->
+    <section class="action-pad" id="actionPad" aria-label="拆招操作区">
+      <button class="act-btn act-dodge" data-action="dodge">
+        <span class="act-key">1 / A</span>
+        <span class="act-emoji">⚡</span>
+        <strong class="act-name">闪避</strong>
+        <span class="act-tip">躲红光险招</span>
+      </button>
+
+      <button class="act-btn act-block" data-action="block">
+        <span class="act-key">2 / S</span>
+        <span class="act-emoji">🛡️</span>
+        <strong class="act-name">防御</strong>
+        <span class="act-tip">挡蓝光平招</span>
+      </button>
+
+      <button class="act-btn act-break" data-action="break">
+        <span class="act-key">3 / D</span>
+        <span class="act-emoji">👊</span>
+        <strong class="act-name">普攻破防</strong>
+        <span class="act-tip">破对手龟防</span>
+      </button>
+
+      <button class="act-btn act-skill" data-action="skill">
+        <span class="act-key">4 / F</span>
+        <span class="act-emoji">🌀</span>
+        <strong class="act-name">平招反打</strong>
+        <span class="act-tip">断对手普攻</span>
+      </button>
+    </section>
+
+    <footer class="footer-note">
+      纯前端本地运行 · 零广告零联网依赖 · 适配手机与电脑端练习
+    </footer>
+  </main>
+
+  <!-- 口诀与机制小抄弹窗 -->
+  <div class="modal-backdrop hidden" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="guideTitle">《异人之下》核心博弈口诀</h3>
+        <button class="close-btn" id="closeGuideBtn" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="cheat-block">
+          <h4>1. 红蓝白盾 · 四招克制环</h4>
+          <ul>
+            <li><strong class="c-red">红光（险招）</strong>：不可防御！必须用 <b>闪避</b> 躲开（精准时机触发极限闪避返 2 格体力）。</li>
+            <li><strong class="c-blue">蓝光（平招）</strong>：起手快、克制普攻！看到蓝光直接 <b>防御</b> 化解，切忌用普攻硬刚。</li>
+            <li><strong class="c-gold">对手龟缩防御</strong>：别拿平招撞墙，用 <b>普攻近身破防</b> 触发投技。</li>
+            <li><strong class="c-white">对手普通攻击</strong>：直接交 <b>平招（蓝光）</b> 强行打断抢回先手。</li>
+          </ul>
+        </div>
+        <div class="cheat-block">
+          <h4>2. 体力与脱出铁律</h4>
+          <ul>
+            <li>体力上限 <b>5 格</b>，平时至少留 <b>2 格</b> 应急闪避，别瞎按垫步把体力按空。</li>
+            <li><b>强制脱出（替身）</b> 耗 3 格体力、12 秒 CD，且起身瞬间不是无敌，别一挨打就秒交。</li>
+            <li><b>极限闪避</b> 瞬间无敌并立刻返还 2 格体力，是反打核心！</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 战绩海报预览弹窗（兼容 TapTap 客户端长按保存与电脑端下载） -->
+  <div class="modal-backdrop hidden" id="posterModal" role="dialog" aria-modal="true" aria-labelledby="posterModalTitle">
+    <div class="modal-card poster-modal-card">
+      <div class="modal-head">
+        <h3 id="posterModalTitle">战绩海报已生成</h3>
+        <button class="close-btn" id="closePosterBtn" aria-label="关闭">✕</button>
+      </div>
+      <div class="poster-preview-wrap">
+        <img id="posterPreviewImg" alt="异人之下反应战绩海报" />
+      </div>
+      <p class="poster-save-tip">📱 手机 / TapTap 客户端请<strong>长按上方图片</strong>保存或转发</p>
+      <div class="poster-modal-actions">
+        <button class="primary-btn" id="downloadPosterBtn">📥 下载 PNG 原图</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 隐藏海报画布 -->
+  <canvas id="posterCanvas" width="750" height="1120" class="hidden"></canvas>
+
+  <script src="./app.js"></script>
+</body>
+</html>
