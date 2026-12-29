@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>异人之下 · 招式克制与体力机制速查</title>
+  <title>异人之下 · 全能键位连招与配队工具箱</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -12,154 +12,268 @@
   <main class="app">
     <header class="topbar">
       <div class="brand">
-        <div class="seal" aria-hidden="true">策</div>
-        <div>
-          <h1>异人招式克制与体力速查</h1>
-          <p class="subtitle">红蓝光判定表 · 角色对策卡 · 5 格体力计算器</p>
+        <div class="seal" aria-hidden="true">异</div>
+        <div class="brand-text">
+          <h1>异人之下 · 上分全能工具箱</h1>
+          <p class="subtitle">真实键位连招图解 · 红蓝光对策 · 5菱形体力 · 3V3四点配装</p>
         </div>
       </div>
+      <span class="ver-badge">v2.0 纯工具</span>
     </header>
 
-    <nav class="main-tabs" role="tablist" aria-label="速查功能切换">
-      <button class="tab-btn active" data-tab="matrix" role="tab">红蓝光克制查表</button>
-      <button class="tab-btn" data-tab="matchup" role="tab">10秒角色对策卡</button>
-      <button class="tab-btn" data-tab="stamina" role="tab">体力与脱出计算</button>
+    <nav class="main-tabs" role="tablist" aria-label="功能模块切换">
+      <button type="button" class="tab-btn active" data-tab="combo" role="tab">键位连招</button>
+      <button type="button" class="tab-btn" data-tab="counter" role="tab">克制对策</button>
+      <button type="button" class="tab-btn" data-tab="stamina" role="tab">5菱形体力</button>
+      <button type="button" class="tab-btn" data-tab="team" role="tab">3V3配装</button>
     </nav>
 
-    <!-- 模块 1：红蓝光招式克制速查 -->
-    <section class="panel" id="tab-matrix">
+    <!-- 模块 1：真实键位可视化连招图解 & 键位布局参考 -->
+    <section class="panel" id="tab-combo">
       <div class="card">
-        <h2 class="card-title">选择对手出招光效 / 状态，查看最优反制</h2>
-        <div class="signal-picker" id="signalPicker"></div>
-        <div class="detail-panel" id="signalDetail"></div>
+        <div class="card-head">
+          <h2 class="card-title">1. 选择异人（10 位热门角色连招图解）</h2>
+          <span class="meta-chip" id="comboRoleTag">近身快攻</span>
+        </div>
+        <div class="char-grid" id="comboCharGrid"></div>
       </div>
 
       <div class="card">
-        <h2 class="card-title">《异人之下》四招核心克制总表</h2>
+        <div class="card-head">
+          <h2 class="card-title">2. 连招路线与按键步骤拆解</h2>
+          <button type="button" class="link-btn" id="exportComboBtn">生成连招长图</button>
+        </div>
+        <div class="route-tabs" id="comboRouteTabs"></div>
+
+        <!-- 1:1 复刻游戏底部状态条：角色强化标识 + 金色炁条 + 5 颗金菱形体力 -->
+        <div class="hud-resource-box" aria-label="游戏内炁条与5格菱形体力示意图">
+          <div class="hud-buff-row">
+            <span class="hud-buff-icon" id="comboHudIcon" aria-hidden="true"></span>
+            <span class="hud-buff-text" id="comboHudState">当前步骤资源示意</span>
+          </div>
+          <div class="hud-qi-track">
+            <div class="hud-qi-fill" id="comboQiFill" style="width: 55%"></div>
+          </div>
+          <div class="hud-diamonds" id="comboDiamonds" aria-label="5格体力菱形"></div>
+        </div>
+
+        <div class="step-strip" id="comboStepStrip"></div>
+        <div class="step-explain" id="comboStepExplain"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">3. 游戏真实按键盘高亮 & 防误触布局</h2>
+          <span class="meta-chip" id="padActiveBadge">高亮：平招起手</span>
+        </div>
+        <div class="layout-switch" id="layoutSwitch">
+          <button type="button" class="sub-chip active" data-layout="default">默认二指布局</button>
+          <button type="button" class="sub-chip" data-layout="three">进阶三指防误触</button>
+          <button type="button" class="sub-chip" data-layout="escape">防误按脱出优化</button>
+        </div>
+
+        <!-- 1:1 还原用户提供的右手实战键位分布 -->
+        <div class="hud-pad-stage" id="hudPadStage" aria-label="游戏内右手实战键位示意图"></div>
+        <p class="hint-text" id="layoutTip"></p>
+      </div>
+    </section>
+
+    <!-- 模块 2：红蓝光克制判定表 + 10 秒排位加载对策卡 -->
+    <section class="panel hidden" id="tab-counter">
+      <div class="card">
+        <h2 class="card-title">1. 红蓝光招式克制速查（点选对手状态看解法）</h2>
+        <div class="signal-grid" id="signalGrid"></div>
+        <div class="detail-box" id="signalDetail"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">2. 四招核心克制总表</h2>
         <div class="table-wrap">
           <table class="ref-table">
             <thead>
               <tr>
                 <th>对手招式</th>
-                <th>光效标识</th>
-                <th>推荐反制</th>
-                <th>禁止误操作</th>
+                <th>光效</th>
+                <th>最优反制</th>
+                <th>切忌误按</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><strong>险招</strong></td>
                 <td><span class="pill red">红光</span></td>
-                <td>闪避 / 极限闪避</td>
-                <td>不可防御（会被破防）</td>
+                <td>垫步闪避 / 极限闪避</td>
+                <td>不可防御（会被直接破防）</td>
               </tr>
               <tr>
                 <td><strong>平招</strong></td>
                 <td><span class="pill blue">蓝光</span></td>
-                <td>稳健防御格挡</td>
+                <td>按住防御格挡</td>
                 <td>切忌用普攻硬拼</td>
               </tr>
               <tr>
                 <td><strong>持续防御</strong></td>
-                <td><span class="pill gold">架势/盾</span></td>
+                <td><span class="pill gold">架势</span></td>
                 <td>近身普攻破防投技</td>
                 <td>别用平招白白撞防</td>
               </tr>
               <tr>
                 <td><strong>普通攻击</strong></td>
-                <td><span class="pill white">白光/无光</span></td>
-                <td>平招（蓝光）打断</td>
-                <td>无需盲目交脱出</td>
+                <td><span class="pill slate">白光</span></td>
+                <td>蓝光平招打断反击</td>
+                <td>无需挨打第一帧就秒交脱出</td>
               </tr>
               <tr>
                 <td><strong>满炁绝技</strong></td>
-                <td><span class="pill purple">高优先级</span></td>
-                <td>提前拉开 / 无敌帧规避</td>
-                <td>避免在对手满炁时硬拼长后摇技</td>
+                <td><span class="pill amber">高优</span></td>
+                <td>提前拉开 / 极限闪无敌帧</td>
+                <td>避免满炁阶段硬拼长后摇技</td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
-    </section>
 
-    <!-- 模块 2：10 秒对局角色对策速查卡 -->
-    <section class="panel hidden" id="tab-matchup">
       <div class="card">
-        <h2 class="card-title">排位加载 10 秒速查：点选对面异人</h2>
-        <div class="char-picker" id="charPicker"></div>
+        <h2 class="card-title">3. 排位加载 10 秒速查：对面异人反制对策卡</h2>
+        <div class="char-grid" id="matchupCharGrid"></div>
+        <div class="matchup-box" id="matchupDetail"></div>
       </div>
-
-      <div class="card" id="matchupCard"></div>
     </section>
 
-    <!-- 模块 3：5 格体力与 12 秒强制脱出规划计算器 -->
+    <!-- 模块 3：5 菱形体力与 12 秒强制脱出核算器 -->
     <section class="panel hidden" id="tab-stamina">
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title">5 格体力与强制脱出规划计算器</h2>
-          <button class="link-btn" id="resetCalcBtn">清空步骤</button>
+          <h2 class="card-title">5 颗金菱形体力 & 强制脱出核算器</h2>
+          <button type="button" class="link-btn" id="resetStaminaBtn">清空步骤</button>
         </div>
-        <p class="card-desc">
-          设定初始体力并依次添加常见实战操作，核算每一步后的剩余体力、安全红线（建议至少保留 2 格）及强制脱出 12 秒冷却状态。
+        <p class="hint-text">
+          设定初始体力格数并依次添加实战操作，直观核算每一步后的剩余菱形数、红线安全余量及强制脱出 12 秒冷却状态（纯数值演算，无倒计时）。
         </p>
 
         <div class="init-row">
-          <span class="init-label">初始体力：</span>
+          <span class="init-label">初始体力</span>
           <div class="init-btns" id="initStaminaBtns">
-            <button class="num-btn" data-init="1">1格</button>
-            <button class="num-btn" data-init="2">2格</button>
-            <button class="num-btn" data-init="3">3格</button>
-            <button class="num-btn" data-init="4">4格</button>
-            <button class="num-btn active" data-init="5">5格(满)</button>
+            <button type="button" class="num-btn" data-init="1">1 颗</button>
+            <button type="button" class="num-btn" data-init="2">2 颗</button>
+            <button type="button" class="num-btn" data-init="3">3 颗</button>
+            <button type="button" class="num-btn" data-init="4">4 颗</button>
+            <button type="button" class="num-btn active" data-init="5">5 颗(满)</button>
           </div>
         </div>
 
-        <div class="stamina-summary">
-          <div>
-            <span class="sum-label">当前核算体力</span>
-            <div class="slots-bar" id="calcSlots"></div>
+        <div class="hud-resource-box">
+          <div class="hud-buff-row">
+            <span class="stamina-readout" id="staminaNum">5 / 5 颗</span>
+            <span class="status-tag ok" id="staminaStatus">安全余量充足</span>
           </div>
-          <div class="sum-right">
-            <strong id="calcNum">5 / 5 格</strong>
-            <span id="calcStatus" class="status-ok">安全余量充足</span>
+          <div class="hud-qi-track">
+            <div class="hud-qi-fill" id="staminaQiFill" style="width: 100%"></div>
           </div>
+          <div class="hud-diamonds large" id="staminaDiamonds"></div>
         </div>
 
-        <div class="action-adder">
-          <button class="add-op-btn" data-op="dash"><strong>+ 垫步 / 闪避</strong><span>-1 格体力</span></button>
-          <button class="add-op-btn" data-op="cancel"><strong>+ 强制取消</strong><span>-1 格体力</span></button>
-          <button class="add-op-btn ok" data-op="perfect"><strong>+ 极限闪避</strong><span>无敌并返 +2 格</span></button>
-          <button class="add-op-btn warn" data-op="escape"><strong>+ 强制脱出(替身)</strong><span>-3 格 · 进 12s CD</span></button>
+        <div class="op-grid">
+          <button type="button" class="op-btn" data-op="dash"><strong>+ 垫步 / 闪避</strong><span>消耗 1 颗菱形</span></button>
+          <button type="button" class="op-btn" data-op="cancel"><strong>+ 技能强制取消</strong><span>消耗 1 颗菱形</span></button>
+          <button type="button" class="op-btn ok" data-op="perfect"><strong>+ 极限闪避反打</strong><span>无敌并返还 +2 颗</span></button>
+          <button type="button" class="op-btn warn" data-op="escape"><strong>+ 强制脱出(替身)</strong><span>消耗 3 颗 · 12秒CD</span></button>
         </div>
 
-        <p class="warn-msg hidden" id="calcWarn"></p>
+        <p class="warn-banner hidden" id="staminaWarn"></p>
 
-        <div class="log-box">
+        <div class="log-panel">
           <div class="log-head">
             <span>操作序列核算明细</span>
-            <span id="escapeCdNote">强制脱出：可用</span>
+            <span id="escapeCdLabel">强制脱出：可用</span>
           </div>
-          <ol class="step-log" id="stepLog"></ol>
+          <ol class="step-log" id="staminaLog"></ol>
         </div>
       </div>
 
       <div class="card">
-        <h2 class="card-title">体力与炁条核心数值速记</h2>
+        <h2 class="card-title">实战体力与炁条核心速记</h2>
         <ul class="facts-list">
-          <li><strong>体力上限</strong>：5 格；建议常态手头至少保留 <strong>2 格</strong> 用于应对红光险招与调整身位。</li>
-          <li><strong>强制脱出（替身）</strong>：消耗 <strong>3 格</strong> 体力，冷却时间 <strong>12 秒</strong>，且起身瞬间并非无敌，切忌挨打第一帧就秒交。</li>
-          <li><strong>极限闪避</strong>：在对手攻击判定瞬间闪避，触发无敌并立刻返还 <strong>2 格</strong> 体力，是反守为攻的关键。</li>
-          <li><strong>炁条积累</strong>：主动命中或受击均可积攒炁（受击时对方获炁效率约为命中的 50%），满炁后可释放高优先级绝技。</li>
+          <li><strong>安全红线</strong>：常规对局手头尽量至少保留 <strong>2 颗金菱形</strong>，防止对面出红光险招时按不出闪避。</li>
+          <li><strong>强制脱出（替身）</strong>：一次消耗 <strong>3 颗菱形</strong> 并进入 <strong>12 秒冷却</strong>，起身瞬间并非绝对无敌，切忌刚挨打第一帧就秒交。</li>
+          <li><strong>极限闪避</strong>：卡攻击判定瞬间垫步触发无敌，立刻返还 <strong>2 颗菱形</strong>，是残体力翻盘的核心技巧。</li>
+          <li><strong>金色炁条</strong>：主动命中或受击均可积攒炁条（受击获炁约为命中的 50%），满炁绝技优先级极高。</li>
         </ul>
       </div>
     </section>
 
+    <!-- 模块 4：3V3 鼎足论战排阵 + 身外身 4 点配装计算器 -->
+    <section class="panel hidden" id="tab-team">
+      <div class="card">
+        <h2 class="card-title">1. 热门 3V3 上分模板（点击一键抄作业）</h2>
+        <div class="preset-grid" id="presetGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">2. 鼎足论战出场顺位配置</h2>
+          <button type="button" class="link-btn" id="clearTeamBtn">清空阵容</button>
+        </div>
+        <div class="slots-stack">
+          <label class="slot-card">
+            <span class="slot-role">一号位 · 先锋（消耗拉扯 / 骗脱出）</span>
+            <select id="slot0" class="slot-select"></select>
+            <span class="slot-note" id="slotNote0"></span>
+          </label>
+          <label class="slot-card">
+            <span class="slot-role">二号位 · 中坚（承上启下 / 稳健攒炁）</span>
+            <select id="slot1" class="slot-select"></select>
+            <span class="slot-note" id="slotNote1"></span>
+          </label>
+          <label class="slot-card">
+            <span class="slot-role">三号位 · 压轴（满炁爆发 / 残局收割）</span>
+            <select id="slot2" class="slot-select"></select>
+            <span class="slot-note" id="slotNote2"></span>
+          </label>
+        </div>
+        <p class="warn-banner hidden" id="dupWarn">3V3 阵容中存在重复异人，请调整为 3 位不同角色。</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">3. 身外身 4 点费用计算器</h2>
+          <span class="budget-pill" id="budgetPill">点数 0/4 · 槽位 0/3</span>
+        </div>
+        <p class="hint-text">单局最多携带 <strong>3 个</strong>身外身，且总点数上限为 <strong>4 点</strong>。点击条目自动校验不超点并同步上方槽位预览。</p>
+        <div class="aid-slots-preview" id="aidSlotsPreview"></div>
+        <div class="aid-grid" id="aidGrid"></div>
+        <p class="warn-banner hidden" id="aidWarn"></p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">4. 阵容结构评估与分享图导出</h2>
+        <ul class="facts-list" id="teamAnalysis"></ul>
+        <button type="button" class="primary-btn" id="exportTeamBtn">生成 3V3 战术配置单图片</button>
+      </div>
+    </section>
+
     <footer class="footer-note">
-      纯静态机制速查与数值计算工具 · 无联网依赖 · 本地离线可用
+      纯静态图解查表与数值核算工具 · 零游戏性 · 本地离线可用
     </footer>
   </main>
 
+  <!-- 导出分享图弹窗（兼容 TapTap 客户端长按保存与电脑端下载） -->
+  <div class="modal-backdrop hidden" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="exportModalTitle">战术图解卡</h3>
+        <button type="button" class="close-btn" id="closeExportBtn" aria-label="关闭">✕</button>
+      </div>
+      <div class="preview-box">
+        <img id="exportImg" alt="导出图解卡预览" />
+      </div>
+      <p class="hint-text" style="text-align:center;">手机 / TapTap 客户端请<strong>长按上方图片保存</strong>或直接转发到玩家群</p>
+      <button type="button" class="primary-btn" id="downloadImgBtn">下载高清 PNG 图片</button>
+    </div>
+  </div>
+
+  <canvas id="exportCanvas" width="800" height="1140" class="hidden"></canvas>
   <script src="./app.js"></script>
 </body>
 </html>
